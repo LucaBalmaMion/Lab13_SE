@@ -8,6 +8,8 @@ class Model:
         self._lista_geni = []
         self._dizionario_geni = {}
         self._grafo = None
+        self.best_cammino = []
+        self.best_costo = 0
 
 
     # Legge i geni dal database, solo la prima volta
@@ -51,3 +53,27 @@ class Model:
                  Se non si può percorrere alcun arco, ([gene_sorgente], 0).
         """
         # TODO
+        self.best_cammino = []
+        self.best_costo = 0
+        geni_visitati = set([gene_sorgente])
+        self.ricorsione(gene_sorgente, soglia, geni_visitati, [gene_sorgente], 0)
+        if self.best_cammino == []:
+            return ([gene_sorgente], 0)
+
+        else:
+            return (self.best_cammino, self.best_costo)
+
+
+    def ricorsione(self, gene_sorgente, soglia, visitati, sequenza_parziale, costo):
+        if costo > self.best_costo:
+            self.best_costo = costo
+            self.best_cammino = list(sequenza_parziale)
+        for nodo in self._grafo.neighbors(gene_sorgente):
+            if nodo not in visitati and float(self._grafo[gene_sorgente][nodo]['correlazione'] >= soglia):
+                sequenza_parziale.append(nodo)
+                visitati.add(nodo)
+                self.ricorsione(nodo, soglia, visitati, sequenza_parziale, costo + float(self._grafo[gene_sorgente][nodo]['correlazione']))
+                visitati.remove(nodo)
+                sequenza_parziale.pop()
+
+
